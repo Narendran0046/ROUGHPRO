@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Pro | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col">
+            <div class="p-6 text-2xl font-bold border-b border-slate-800 text-blue-400">
+                Nexus AI
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="block p-3 rounded bg-blue-600">Overview</a>
+                <a href="#" class="block p-3 rounded hover:bg-slate-800 transition">Analytics</a>
+                <a href="#" class="block p-3 rounded hover:bg-slate-800 transition">Reports</a>
+                <a href="#" class="block p-3 rounded hover:bg-slate-800 transition">Settings</a>
+            </nav>
+            <div class="p-4 border-t border-slate-800 text-sm text-gray-400">
+                v2.4.0-stable
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-8">
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold">Performance Overview</h1>
+                    <p class="text-gray-500">Real-time data synchronization active.</p>
+                </div>
+                <div class="flex gap-4">
+                    <button class="bg-white border px-4 py-2 rounded-lg shadow-sm hover:bg-gray-50">Export Data</button>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-700">Add Widget</button>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium uppercase">Active Users</p>
+                    <h2 class="text-4xl font-bold mt-2" id="userCount">12,482</h2>
+                    <span class="text-green-500 text-sm font-semibold">↑ 12.5% vs last month</span>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium uppercase">Revenue (ARR)</p>
+                    <h2 class="text-4xl font-bold mt-2">$84,200</h2>
+                    <span class="text-green-500 text-sm font-semibold">↑ 8.2% vs last month</span>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium uppercase">Conversion Rate</p>
+                    <h2 class="text-4xl font-bold mt-2">3.8%</h2>
+                    <span class="text-red-500 text-sm font-semibold">↓ 0.4% vs last month</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold mb-4">Traffic Trends (24h)</h3>
+                    <canvas id="trafficChart" height="200"></canvas>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold mb-4">User Acquisition Channels</h3>
+                    <canvas id="sourceChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h3 class="font-bold">Live Activity Log</h3>
+                </div>
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-6 py-3">User</th>
+                            <th class="px-6 py-3">Action</th>
+                            <th class="px-6 py-3">Status</th>
+                            <th class="px-6 py-3">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100" id="activityTable">
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 1. Line Chart Configuration
+        const ctxTraffic = document.getElementById('trafficChart').getContext('2d');
+        new Chart(ctxTraffic, {
+            type: 'line',
+            data: {
+                labels: ['12am', '4am', '8am', '12pm', '4pm', '8pm'],
+                datasets: [{
+                    label: 'Sessions',
+                    data: [120, 190, 450, 600, 380, 520],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        // 2. Doughnut Chart Configuration
+        const ctxSource = document.getElementById('sourceChart').getContext('2d');
+        new Chart(ctxSource, {
+            type: 'doughnut',
+            data: {
+                labels: ['Direct', 'Social', 'Referral', 'Organic'],
+                datasets: [{
+                    data: [40, 25, 15, 20],
+                    backgroundColor: ['#1e293b', '#2563eb', '#60a5fa', '#94a3b8']
+                }]
+            },
+            options: { responsive: true, cutout: '70%' }
+        });
+
+        // 3. Dynamic Activity Simulation
+        const activities = [
+            { user: 'Alex M.', action: 'Subscription Upgraded', status: 'Completed', time: '2m ago' },
+            { user: 'Sarah K.', action: 'New API Key Created', status: 'Pending', time: '5m ago' },
+            { user: 'Jason D.', action: 'Payment Failed', status: 'Error', time: '12m ago' },
+            { user: 'Elena R.', action: 'Security Audit Run', status: 'Completed', time: '18m ago' }
+        ];
+
+        const tableBody = document.getElementById('activityTable');
+        activities.forEach(item => {
+            const row = `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium">${item.user}</td>
+                    <td class="px-6 py-4 text-gray-600">${item.action}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${item.status === 'Completed' ? 'bg-green-100 text-green-700' : item.status === 'Error' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-400">${item.time}</td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+
+        // 4. Fake "Live" Updates
+        setInterval(() => {
+            const count = document.getElementById('userCount');
+            let current = parseInt(count.innerText.replace(',', ''));
+            count.innerText = (current + Math.floor(Math.random() * 5)).toLocaleString();
+        }, 3000);
+    </script>
+</body>
+</html>
